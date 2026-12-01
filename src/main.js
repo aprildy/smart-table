@@ -16,7 +16,7 @@ import {initSearching} from "./components/searching.js";
 
 // API для получения данных (пока работает с локальными данными)
 const api = initData(sourceData);
-let previousFilters = '';
+let previousCriteria = '';
 let renderId = 0;
 
 /**
@@ -44,13 +44,12 @@ async function render(action) {
     const currentRenderId = ++renderId;
     let state = collectState(); // состояние полей из таблицы
     let query = {}; // параметры запроса к серверу
-    // @todo: использование
-    // result = applySearching(result, state, action);
+    query = applySearching(query, state, action);
     query = applyFiltering(query, state, action);
-    const filters = new URLSearchParams(query).toString();
-    if (filters !== previousFilters) {
+    const criteria = new URLSearchParams(query).toString();
+    if (criteria !== previousCriteria) {
         state.page = 1;
-        previousFilters = filters;
+        previousCriteria = criteria;
     }
     // result = applySorting(result, state, action);
     query = applyPagination(query, state, action); // обновляем query
