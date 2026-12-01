@@ -1,11 +1,6 @@
-import {createComparison, defaultRules} from "../lib/compare.js";
-
-// @todo: #4.3 - настроить компаратор
-const compare = createComparison(defaultRules);
-
-export function initFiltering(elements, indexes) {
+export function initFiltering(elements) {
     // @todo: #4.1 - заполнить выпадающие списки опциями
-    Object.keys(indexes)
+    const updateIndexes = (elements, indexes) => Object.keys(indexes)
         .forEach((elementName) => {
             elements[elementName].append(
                 ...Object.values(indexes[elementName])
@@ -18,7 +13,7 @@ export function initFiltering(elements, indexes) {
             );
         });
 
-    return (data, state, action) => {
+    const applyFiltering = (query, state, action) => {
         // @todo: #4.2 - обработать очистку поля
         if (action && action.name === 'clear') {
             const input = action.parentElement.querySelector('input');
@@ -27,7 +22,15 @@ export function initFiltering(elements, indexes) {
             state[field] = '';
         }
 
-        // @todo: #4.5 - отфильтровать данные используя компаратор
-        return data.filter(row => compare(row, state));
-    }
+        const filter = {};
+        Object.values(elements).forEach(element => {
+            if (element && ['INPUT', 'SELECT'].includes(element.tagName) && element.value) {
+                filter[`filter[${element.name}]`] = element.value;
+            }
+        });
+
+        return Object.keys(filter).length ? Object.assign({}, query, filter) : query;
+    };
+
+    return {updateIndexes, applyFiltering};
 }

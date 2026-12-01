@@ -6,7 +6,7 @@ export const initPagination = ({pages, fromRow, toRow, totalRows}, createPage) =
     pages.firstElementChild.remove();
 
     // количество страниц при последней отрисовке, нужно для действия last
-    let pageCount;
+    let pageCount = 0;
 
     const applyPagination = (query, state, action) => {
         const limit = state.rowsPerPage;
@@ -15,9 +15,9 @@ export const initPagination = ({pages, fromRow, toRow, totalRows}, createPage) =
         // @todo: #2.6 - обработать действия
         if (action) switch (action.name) {
             case 'prev': page = Math.max(1, page - 1); break;
-            case 'next': page = Math.min(pageCount, page + 1); break;
+            case 'next': page = Math.max(1, Math.min(pageCount, page + 1)); break;
             case 'first': page = 1; break;
-            case 'last': page = pageCount; break;
+            case 'last': page = Math.max(1, pageCount); break;
         }
 
         return Object.assign({}, query, { // добавим параметры к query, но не изменяем исходный объект
@@ -37,7 +37,7 @@ export const initPagination = ({pages, fromRow, toRow, totalRows}, createPage) =
         }));
 
         // @todo: #2.5 - обновить статус пагинации
-        fromRow.textContent = (page - 1) * limit + 1;
+        fromRow.textContent = total ? (page - 1) * limit + 1 : 0;
         toRow.textContent = Math.min((page * limit), total);
         totalRows.textContent = total;
     }

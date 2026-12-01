@@ -16,6 +16,8 @@ import {initSearching} from "./components/searching.js";
 
 // API для получения данных (пока работает с локальными данными)
 const api = initData(sourceData);
+let previousFilters = '';
+let renderId = 0;
 
 /**
  * Сбор и обработка полей из таблицы
@@ -27,14 +29,10 @@ function collectState() {
     const rowsPerPage = parseInt(state.rowsPerPage);
     const page = parseInt(state.page ?? 1);
 
-    // диапазон суммы для правила arrayAsRange; пустое поле даёт NaN и не ограничивает диапазон
-    const total = [parseFloat(state.totalFrom), parseFloat(state.totalTo)];
-
     return {
         ...state,
         rowsPerPage,
-        page,
-        total
+        page
     };
 }
 
@@ -43,15 +41,22 @@ function collectState() {
  * @param {HTMLButtonElement?} action
  */
 async function render(action) {
+    const currentRenderId = ++renderId;
     let state = collectState(); // состояние полей из таблицы
     let query = {}; // параметры запроса к серверу
     // @todo: использование
     // result = applySearching(result, state, action);
-    // result = applyFiltering(result, state, action);
+    query = applyFiltering(query, state, action);
+    const filters = new URLSearchParams(query).toString();
+    if (filters !== previousFilters) {
+        state.page = 1;
+        previousFilters = filters;
+    }
     // result = applySorting(result, state, action);
     query = applyPagination(query, state, action); // обновляем query
 
     const { total, items } = await api.getRecords(query); // запрашиваем данные с собранными параметрами
+    if (currentRenderId !== renderId) return;
 
     updatePagination(total, query); // перерисовываем пагинатор
     sampleTable.render(items);
@@ -67,10 +72,7 @@ const sampleTable = initTable({
 // @todo: инициализация
 const applySearching = initSearching('search');
 
-// инициализация фильтра требует индексы, которые теперь приходят асинхронно
-// const applyFiltering = initFiltering(sampleTable.filter.elements, {
-//     searchBySeller: indexes.sellers
-// });
+const {applyFiltering, updateIndexes} = initFiltering(sampleTable.filter.elements);
 
 const applySorting = initSorting([
     sampleTable.header.elements.sortByDate,
@@ -95,6 +97,9 @@ appRoot.appendChild(sampleTable.container);
 
 async function init() {
     const indexes = await api.getIndexes();
+    updateIndexes(sampleTable.filter.elements, {
+        searchBySeller: indexes.sellers
+    });
 }
 
 init().then(render);
