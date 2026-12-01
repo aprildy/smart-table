@@ -46,7 +46,7 @@ async function render(action) {
     let query = {}; // параметры запроса к серверу
     query = applySearching(query, state, action);
     query = applyFiltering(query, state, action);
-    const criteria = new URLSearchParams(query).toString();
+    const criteria = new URLSearchParams({...query, limit: state.rowsPerPage}).toString();
     if (criteria !== previousCriteria) {
         state.page = 1;
         previousCriteria = criteria;
