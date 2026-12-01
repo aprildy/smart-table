@@ -51,7 +51,7 @@ async function render(action) {
         state.page = 1;
         previousCriteria = criteria;
     }
-    // result = applySorting(result, state, action);
+    query = applySorting(query, state, action);
     query = applyPagination(query, state, action); // обновляем query
 
     const { total, items } = await api.getRecords(query); // запрашиваем данные с собранными параметрами
