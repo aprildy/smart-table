@@ -14,8 +14,8 @@ import {initFiltering} from "./components/filtering.js";
 import {initSearching} from "./components/searching.js";
 
 
-// Исходные данные используемые в render()
-const {data, ...indexes} = initData(sourceData);
+// API для получения данных (пока работает с локальными данными)
+const api = initData(sourceData);
 
 /**
  * Сбор и обработка полей из таблицы
@@ -42,17 +42,18 @@ function collectState() {
  * Перерисовка состояния таблицы при любых изменениях
  * @param {HTMLButtonElement?} action
  */
-function render(action) {
+async function render(action) {
     let state = collectState(); // состояние полей из таблицы
-    let result = [...data]; // копируем для последующего изменения
+    let query = {}; // параметры запроса к серверу
     // @todo: использование
-    result = applySearching(result, state, action);
-    result = applyFiltering(result, state, action);
-    result = applySorting(result, state, action);
-    result = applyPagination(result, state, action);
+    // result = applySearching(result, state, action);
+    // result = applyFiltering(result, state, action);
+    // result = applySorting(result, state, action);
+    // result = applyPagination(result, state, action);
 
+    const { total, items } = await api.getRecords(query);
 
-    sampleTable.render(result)
+    sampleTable.render(items)
 }
 
 const sampleTable = initTable({
@@ -65,9 +66,10 @@ const sampleTable = initTable({
 // @todo: инициализация
 const applySearching = initSearching('search');
 
-const applyFiltering = initFiltering(sampleTable.filter.elements, {
-    searchBySeller: indexes.sellers
-});
+// инициализация фильтра требует индексы, которые теперь приходят асинхронно
+// const applyFiltering = initFiltering(sampleTable.filter.elements, {
+//     searchBySeller: indexes.sellers
+// });
 
 const applySorting = initSorting([
     sampleTable.header.elements.sortByDate,
@@ -90,4 +92,8 @@ const applyPagination = initPagination(
 const appRoot = document.querySelector('#app');
 appRoot.appendChild(sampleTable.container);
 
-render();
+async function init() {
+    const indexes = await api.getIndexes();
+}
+
+init().then(render);

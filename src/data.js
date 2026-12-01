@@ -10,5 +10,22 @@ export function initData(sourceData) {
         customer: customers[item.customer_id],
         total: item.total_amount
     }));
-    return {sellers, customers, data};
+
+    // получение индексов (продавцы и покупатели)
+    const getIndexes = async () => {
+        return { sellers, customers };
+    }
+
+    // получение записей
+    const getRecords = async () => {
+        return {
+            total: data.length,
+            items: data
+        };
+    }
+
+    return {
+        getIndexes,
+        getRecords
+    };
 }
