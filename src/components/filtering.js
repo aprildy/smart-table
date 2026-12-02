@@ -1,5 +1,4 @@
 export function initFiltering(elements) {
-    // @todo: #4.1 - заполнить выпадающие списки опциями
     const updateIndexes = (elements, indexes) => Object.keys(indexes)
         .forEach((elementName) => {
             elements[elementName].append(
@@ -14,7 +13,6 @@ export function initFiltering(elements) {
         });
 
     const applyFiltering = (query, state, action) => {
-        // @todo: #4.2 - обработать очистку поля
         if (action && action.name === 'clear') {
             const input = action.parentElement.querySelector('input');
             const field = action.dataset.field;

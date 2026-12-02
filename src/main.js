@@ -1,21 +1,16 @@
-import './fonts/ys-display/fonts.css'
-import './style.css'
+import './fonts/ys-display/fonts.css';
+import './style.css';
 
-import {data as sourceData} from "./data/dataset_1.js";
+import {initData} from './data.js';
+import {processFormData} from './lib/utils.js';
 
-import {initData} from "./data.js";
-import {processFormData} from "./lib/utils.js";
+import {initTable} from './components/table.js';
+import {initPagination} from './components/pagination.js';
+import {initSorting} from './components/sorting.js';
+import {initFiltering} from './components/filtering.js';
+import {initSearching} from './components/searching.js';
 
-import {initTable} from "./components/table.js";
-// @todo: подключение
-import {initPagination} from "./components/pagination.js";
-import {initSorting} from "./components/sorting.js";
-import {initFiltering} from "./components/filtering.js";
-import {initSearching} from "./components/searching.js";
-
-
-// API для получения данных (пока работает с локальными данными)
-const api = initData(sourceData);
+const api = initData();
 let previousCriteria = '';
 let renderId = 0;
 
@@ -42,9 +37,8 @@ function collectState() {
  */
 async function render(action) {
     const currentRenderId = ++renderId;
-    let state = collectState(); // состояние полей из таблицы
-    let query = {}; // параметры запроса к серверу
-    query = applySearching(query, state, action);
+    const state = collectState();
+    let query = applySearching({}, state);
     query = applyFiltering(query, state, action);
     const criteria = new URLSearchParams({...query, limit: state.rowsPerPage}).toString();
     if (criteria !== previousCriteria) {
@@ -52,12 +46,12 @@ async function render(action) {
         previousCriteria = criteria;
     }
     query = applySorting(query, state, action);
-    query = applyPagination(query, state, action); // обновляем query
+    query = applyPagination(query, state, action);
 
-    const { total, items } = await api.getRecords(query); // запрашиваем данные с собранными параметрами
+    const {total, items} = await api.getRecords(query);
     if (currentRenderId !== renderId) return;
 
-    updatePagination(total, query); // перерисовываем пагинатор
+    updatePagination(total, query);
     sampleTable.render(items);
 }
 
@@ -68,7 +62,6 @@ const sampleTable = initTable({
     after: ['pagination']
 }, render);
 
-// @todo: инициализация
 const applySearching = initSearching('search');
 
 const {applyFiltering, updateIndexes} = initFiltering(sampleTable.filter.elements);
@@ -80,19 +73,15 @@ const applySorting = initSorting([
 
 const {applyPagination, updatePagination} = initPagination(
     sampleTable.pagination.elements,
-    (el, page, isCurrent) => {
-        const input = el.querySelector('input');
-        const label = el.querySelector('span');
+    (pageElement, page, isCurrent) => {
+        const input = pageElement.querySelector('input');
+        const label = pageElement.querySelector('span');
         input.value = page;
         input.checked = isCurrent;
         label.textContent = page;
-        return el;
+        return pageElement;
     }
 );
-
-
-const appRoot = document.querySelector('#app');
-appRoot.appendChild(sampleTable.container);
 
 async function init() {
     const indexes = await api.getIndexes();
@@ -101,4 +90,6 @@ async function init() {
     });
 }
 
+const appRoot = document.querySelector('#app');
+appRoot.appendChild(sampleTable.container);
 init().then(render);

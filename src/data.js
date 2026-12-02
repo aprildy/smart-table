@@ -1,6 +1,6 @@
 const BASE_URL = 'https://webinars.webdev.education-services.ru/sp7-api';
 
-export function initData(sourceData) {
+export function initData() {
     // переменные для кеширования данных
     let sellers;
     let customers;
@@ -8,7 +8,7 @@ export function initData(sourceData) {
     let lastQuery;
 
     // функция для приведения строк в тот вид, который нужен нашей таблице
-    const mapRecords = (data) => data.map(item => ({
+    const mapRecords = records => records.map(item => ({
         id: item.receipt_id,
         date: item.date,
         seller: sellers[item.seller_id],
@@ -20,8 +20,8 @@ export function initData(sourceData) {
     const getIndexes = async () => {
         if (!sellers || !customers) { // если индексы ещё не установлены, то делаем запросы
             [sellers, customers] = await Promise.all([ // запрашиваем и деструктурируем в уже объявленные ранее переменные
-                fetch(`${BASE_URL}/sellers`).then(res => res.json()), // запрашиваем продавцов
-                fetch(`${BASE_URL}/customers`).then(res => res.json()), // запрашиваем покупателей
+                fetch(`${BASE_URL}/sellers`).then(response => response.json()), // запрашиваем продавцов
+                fetch(`${BASE_URL}/customers`).then(response => response.json()), // запрашиваем покупателей
             ]);
         }
 
@@ -30,8 +30,7 @@ export function initData(sourceData) {
 
     // функция получения записей о продажах с сервера
     const getRecords = async (query, isUpdated = false) => {
-        const qs = new URLSearchParams(query); // преобразуем объект параметров в SearchParams объект, представляющий query часть url
-        const nextQuery = qs.toString(); // и приводим к строковому виду
+        const nextQuery = new URLSearchParams(query).toString();
 
         if (lastQuery === nextQuery && !isUpdated) { // isUpdated параметр нужен, чтобы иметь возможность делать запрос без кеша
             return lastResult; // если параметры запроса не поменялись, то отдаём сохранённые ранее данные
